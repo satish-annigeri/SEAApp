@@ -240,3 +240,6 @@ WAGTAILDOCS_EXTENSIONS = [
 
 # Maximum upload size for documents in bytes.
 WAGTAILDOCS_MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10MB
+
+# Log in with the username or the email address (see membership/backends.py).
+AUTHENTICATION_BACKENDS = ["membership.backends.EmailOrUsernameBackend"]

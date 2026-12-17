@@ -346,6 +346,28 @@ class MemberPortalTests(MembershipTestCase):
         self.assertContains(response, "T1")
         self.assertContains(response, "Active")
 
+    def test_admin_can_log_in_with_email_or_username(self):
+        User.objects.create_superuser("admin", "Admin@Example.org", "pw-123456!")
+        for login in ("admin", "admin@example.org"):
+            self.client.logout()
+            response = self.client.post(
+                reverse("membership:login"),
+                {"username": login, "password": "pw-123456!"},
+            )
+            self.assertRedirects(response, reverse("membership:dashboard"))
+        response = self.client.post(
+            reverse("wagtailadmin_login"),
+            {"username": "admin@example.org", "password": "pw-123456!"},
+        )
+        self.assertEqual(response.status_code, 302)
+
+    def test_wrong_password_is_refused(self):
+        response = self.client.post(
+            reverse("membership:login"),
+            {"username": "m@example.com", "password": "wrong"},
+        )
+        self.assertContains(response, "and password didn")
+
     def test_profile_edit(self):
         self.client.force_login(self.user)
         self.client.post(
