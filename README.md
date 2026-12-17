@@ -28,20 +28,36 @@ same project.
    cp .env.example .env
    ```
 
-4. Create the database and an admin account, then start the site:
+4. Create the database, copy in the pages of the old sea-india.org site,
+   create an admin account, then start the site:
 
    ```sh
    uv run python manage.py migrate
+   uv run python manage.py import_current_site
    uv run python manage.py createsuperuser
    uv run python manage.py runserver
    ```
+
+   `import_current_site` runs once, on an empty site. To start again from
+   the old site's content, run it with `--force`, which deletes the
+   existing pages first.
 
 5. Open <http://localhost:8000/> for the site and <http://localhost:8000/admin/> for the admin.
 
 ## Editing pages and menus
 
-- Add pages in the admin under **Pages**. A *Standard page* has a title, an
-  optional one-line intro, and a body written in Markdown.
+- Add pages in the admin under **Pages**. The page types are:
+  - *Standard page*: a title, an optional one-line intro and a Markdown body.
+  - *Events section* (one only): holds *Event* pages and shows them under
+    Upcoming Events and Past Events. An event moves to Past Events by
+    itself once its date has gone by.
+  - *Document library*: files to download, grouped under headings.
+  - *Committee page*: names and positions, such as the Management Committee.
+  - *News section* and *News item*, for announcements.
+- In Markdown, link to another page with `[text](page:12)`, to a document
+  with `[text](doc:3)`, and show an image with
+  `![description](image:5,filter=width-400)`. The number is the item's ID,
+  shown in the browser's address bar when you edit it in the admin.
 - To show a page in the main menu, tick **Show in menus** on its *Promote*
   tab. Pages placed under it, with the same box ticked, form its sub-menu.
 - Reorder menu items by reordering the pages in the page explorer.

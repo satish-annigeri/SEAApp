@@ -63,3 +63,114 @@ class MenuAndStandardPageTests(WagtailPageTestCase):
 
     def test_editor_can_create_standard_page_under_home(self):
         self.assertCanCreateAt(HomePage, StandardPage)
+
+
+class EventTests(WagtailPageTestCase):
+    def setUp(self):
+        from datetime import date, timedelta
+
+        from pages.models import EventIndexPage, EventPage
+
+        root = Page.get_first_root_node()
+        self.home = root.add_child(instance=HomePage(title="Home", slug="home-test"))
+        Site.objects.all().delete()
+        Site.objects.create(
+            hostname="localhost", root_page=self.home, is_default_site=True
+        )
+        self.events = self.home.add_child(
+            instance=EventIndexPage(title="Events", slug="events", show_in_menus=True)
+        )
+        today = date.today()
+        specs = [
+            ("Next month talk", today + timedelta(days=30), False),
+            ("Last month talk", today - timedelta(days=30), False),
+            ("Undated old talk", None, True),
+            ("Date to be fixed", None, False),
+        ]
+        for title, when, held in specs:
+            self.events.add_child(
+                instance=EventPage(title=title, start_date=when, held=held)
+            )
+
+    def titles(self, events):
+        return [e.title for e in events]
+
+    def test_events_are_split_into_upcoming_and_past(self):
+        self.assertEqual(
+            self.titles(self.events.upcoming_events()),
+            ["Next month talk", "Date to be fixed"],
+        )
+        self.assertEqual(
+            self.titles(self.events.past_events()),
+            ["Last month talk", "Undated old talk"],
+        )
+
+    def test_upcoming_and_past_lists_render(self):
+        upcoming = self.client.get(self.events.url + "upcoming/")
+        self.assertContains(upcoming, "Next month talk")
+        self.assertNotContains(upcoming, "Last month talk")
+        past = self.client.get(self.events.url + "past/")
+        self.assertContains(past, "Last month talk")
+        self.assertNotContains(past, "Next month talk")
+
+    def test_events_submenu_has_upcoming_and_past(self):
+        response = self.client.get(self.home.url)
+        self.assertContains(response, f'href="{self.events.url}upcoming/"')
+        self.assertContains(response, f'href="{self.events.url}past/"')
+
+
+class ImportCurrentSiteTests(WagtailPageTestCase):
+    def setUp(self):
+        root = Page.get_first_root_node()
+        self.home = root.add_child(instance=HomePage(title="Home", slug="home-test"))
+        Site.objects.all().delete()
+        Site.objects.create(
+            hostname="localhost", root_page=self.home, is_default_site=True
+        )
+
+    def test_import_builds_pages_menus_and_redirects(self):
+        import shutil
+        import tempfile
+
+        from django.core.management import call_command
+        from django.test import override_settings
+
+        media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media)
+        with override_settings(MEDIA_ROOT=media):
+            call_command("import_current_site", stdout=open("/dev/null", "w"))
+
+            home = self.client.get("/")
+            for title in [
+                "About",
+                "Membership",
+                "Events",
+                "Resources",
+                "Management Committee",
+            ]:
+                self.assertContains(home, title)
+
+            history = self.client.get("/about/history/")
+            self.assertContains(history, "15 November 2025")
+            self.assertContains(history, "/documents/")  # registration certificate link
+
+            apply = self.client.get("/membership/apply/")
+            self.assertContains(apply, 'href="/membership/categories/"')
+            self.assertContains(apply, "<img")  # UPI QR code
+
+            self.assertRedirects(
+                self.client.get("/about/mc.html"),
+                "/about/management-committee/",
+                status_code=301,
+            )
+            self.assertRedirects(
+                self.client.get("/events/past.html"), "/events/past/", status_code=301
+            )
+
+            past = self.client.get("/events/past/")
+            self.assertContains(past, "Python for Structural Engineers")
+
+            from django.core.management.base import CommandError
+
+            with self.assertRaises(CommandError):
+                call_command("import_current_site", stdout=open("/dev/null", "w"))

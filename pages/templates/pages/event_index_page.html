@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load wagtailmarkdown %}
+
+{% block content %}
+<article class="page">
+    <h1>{{ page.title }}</h1>
+    <div class="prose">{{ page.intro|markdown }}</div>
+
+    <h2>Upcoming events</h2>
+    {% if upcoming %}
+    <ul class="event-list">{% for event in upcoming %}{% include "pages/includes/event_item.html" %}{% endfor %}</ul>
+    {% else %}
+    <p class="muted">No upcoming events have been announced yet.</p>
+    {% endif %}
+
+    {% if past %}
+    <h2>Recent events</h2>
+    <ul class="event-list">{% for event in past %}{% include "pages/includes/event_item.html" %}{% endfor %}</ul>
+    <p><a href="{{ page.url }}past/">All past events</a></p>
+    {% endif %}
+</article>
+{% endblock content %}

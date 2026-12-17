@@ -1,0 +1,11 @@
+{% load wagtailcore_tags %}
+{% if ancestors %}
+<nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+        {% for ancestor in ancestors %}
+        <li><a href="{% pageurl ancestor %}">{{ ancestor.title }}</a></li>
+        {% endfor %}
+        <li aria-current="page">{{ page.title }}</li>
+    </ol>
+</nav>
+{% endif %}

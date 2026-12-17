@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load wagtailimages_tags wagtailmarkdown %}
+
+{% block content %}
+<article class="page">
+    <h1>{{ page.title }}</h1>
+    <div class="prose">{{ page.intro|markdown }}</div>
+    {% if page.term %}<h2>{{ page.term }}</h2>{% endif %}
+    <ul class="people">
+        {% for member in page.members.all %}
+        <li class="person">
+            {% if member.photo %}{% image member.photo fill-120x120 class="person-photo" %}{% endif %}
+            <div>
+                <p class="person-name">{{ member.name }}</p>
+                <p class="person-role">{{ member.position }}</p>
+                {% if member.bio %}<p class="muted">{{ member.bio }}</p>{% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ul>
+</article>
+{% endblock content %}
