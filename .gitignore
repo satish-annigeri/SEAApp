@@ -1,0 +1,27 @@
+# Secrets and per-server settings: never commit
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local data
+db.sqlite3
+db.sqlite3-*
+*.sqlite3
+/media/
+/static/
+/backups/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
