@@ -26,6 +26,7 @@ from pages.models import (
     DocumentLibraryPage,
     EventIndexPage,
     EventPage,
+    LinkPage,
     StandardPage,
 )
 
@@ -162,6 +163,8 @@ class Command(BaseCommand):
                 for i, (heading, title, file, description) in enumerate(spec["items"])
             ]
             return page
+        if kind == "LinkPage":
+            return LinkPage(**common, link_url=spec["link_url"])
         raise CommandError(f"Unknown page type {kind}")
 
     def _import_documents(self):

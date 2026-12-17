@@ -249,6 +249,12 @@ You can pay by UPI, Scan the QR code below and send the payment details generate
 ![UPI QR Code]({{image:sea_upi_qr.png}},filter=width-300)
 """,
     },
+    {
+        "path": "membership/apply-online",
+        "type": "LinkPage",
+        "title": "Apply online",
+        "link_url": "/apply/",
+    },
     # Events --------------------------------------------------------------
     {
         "path": "events",
