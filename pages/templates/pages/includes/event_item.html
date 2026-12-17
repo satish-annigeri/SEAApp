@@ -1,0 +1,9 @@
+{% load wagtailcore_tags %}
+<li class="event-item">
+    {% if event.when %}<p class="event-when">{{ event.when }}</p>{% endif %}
+    <h3><a href="{% pageurl event %}">{{ event.title }}</a></h3>
+    {% if event.speaker or event.venue %}
+    <p class="event-meta">{% if event.speaker %}{{ event.speaker }}{% endif %}{% if event.speaker and event.venue %} · {% endif %}{% if event.venue %}{{ event.venue }}{% endif %}</p>
+    {% endif %}
+    {% if event.summary %}<p>{{ event.summary }}</p>{% endif %}
+</li>

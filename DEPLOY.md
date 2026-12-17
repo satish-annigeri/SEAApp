@@ -68,6 +68,7 @@ uv run python -c "from django.core.management.utils import get_random_secret_key
 ```sh
 uv run --no-dev python manage.py migrate
 uv run --no-dev python manage.py collectstatic --noinput
+uv run --no-dev python manage.py import_current_site
 uv run --no-dev python manage.py createsuperuser
 exit
 ```

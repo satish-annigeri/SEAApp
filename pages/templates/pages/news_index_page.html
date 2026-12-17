@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags wagtailmarkdown %}
+
+{% block content %}
+<article class="page">
+    <h1>{{ page.title }}</h1>
+    <div class="prose">{{ page.intro|markdown }}</div>
+    {% if items %}
+    <ul class="event-list">
+        {% for item in items %}
+        <li class="event-item">
+            <p class="event-when">{{ item.date|date:"j F Y" }}</p>
+            <h3><a href="{% pageurl item %}">{{ item.title }}</a></h3>
+            {% if item.summary %}<p>{{ item.summary }}</p>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No news yet.</p>
+    {% endif %}
+</article>
+{% endblock content %}

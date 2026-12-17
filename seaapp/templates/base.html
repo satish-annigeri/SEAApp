@@ -15,28 +15,45 @@
     </head>
 
     <body class="{% block body_class %}{% endblock %}">
+        <a class="skip-link" href="#content">Skip to content</a>
         {% wagtailuserbar %}
+        {% with details=settings.pages.SiteDetails %}
         <header class="site-header">
-            <div class="container">
-                <a class="site-name" href="/">{{ settings.pages.SiteDetails.organisation_name }}</a>
-                {% main_menu %}
+            <div class="container header-row">
+                <a class="brand" href="/">
+                    <span class="brand-short">{{ details.short_name }}</span>
+                    <span class="brand-long">{{ details.organisation_name }}</span>
+                </a>
+                <form class="header-search" action="{% url 'search' %}" method="get" role="search">
+                    <label class="visually-hidden" for="header-search-input">Search the site</label>
+                    <input id="header-search-input" type="search" name="query" placeholder="Search">
+                </form>
+                <button class="menu-toggle" type="button" aria-controls="main-menu" aria-expanded="false">Menu</button>
+            </div>
+            <div class="nav-bar">
+                <div class="container">{% main_menu %}</div>
             </div>
         </header>
 
-        <main class="container">
+        <main id="content" class="container">
+            {% breadcrumbs %}
             {% block content %}{% endblock %}
         </main>
 
         <footer class="site-footer">
-            <div class="container">
-                {% with details=settings.pages.SiteDetails %}
-                {% if details.tagline %}<p>{{ details.tagline }}</p>{% endif %}
-                {% if details.contact_email %}<p><a href="mailto:{{ details.contact_email }}">{{ details.contact_email }}</a></p>{% endif %}
-                {% if details.address %}<p>{{ details.address|linebreaksbr }}</p>{% endif %}
-                <p>&copy; {% now "Y" %} {{ details.organisation_name }}</p>
-                {% endwith %}
+            <div class="container footer-row">
+                <div>
+                    <p class="footer-name">{{ details.organisation_name }}</p>
+                    {% if details.tagline %}<p>{{ details.tagline }}</p>{% endif %}
+                </div>
+                <div>
+                    {% if details.address %}<p>{{ details.address|linebreaksbr }}</p>{% endif %}
+                    {% if details.contact_email %}<p><a href="mailto:{{ details.contact_email }}">{{ details.contact_email }}</a></p>{% endif %}
+                    <p>&copy; {% now "Y" %} {{ details.short_name }}</p>
+                </div>
             </div>
         </footer>
+        {% endwith %}
 
         <script src="{% static 'js/seaapp.js' %}"></script>
         {% block extra_js %}{% endblock %}

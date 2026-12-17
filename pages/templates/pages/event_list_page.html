@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% load wagtailmarkdown %}
+
+{% block title %}{{ list_title }}{% endblock %}
+
+{% block content %}
+<article class="page">
+    <h1>{{ list_title }}</h1>
+    {% if list_intro %}<div class="prose">{{ list_intro|markdown }}</div>{% endif %}
+    {% if events %}
+    <ul class="event-list">{% for event in events %}{% include "pages/includes/event_item.html" %}{% endfor %}</ul>
+    {% else %}
+    <p class="muted">{{ empty_text }}</p>
+    {% endif %}
+</article>
+{% endblock content %}

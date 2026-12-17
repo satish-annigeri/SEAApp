@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load wagtailmarkdown %}
+
+{% block content %}
+<article class="page">
+    <h1>{{ page.title }}</h1>
+    <div class="prose">{{ page.intro|markdown }}</div>
+    {% for section in page.sections %}
+    <section class="doc-section">
+        <h2>{{ section.heading }}</h2>
+        <ul class="doc-list">
+            {% for item in section.items %}
+            <li>
+                {% if item.document %}
+                <a href="{{ item.document.url }}">{{ item.title }}</a>
+                <span class="doc-type">{{ item.document.file_extension|upper }}</span>
+                {% else %}
+                <span>{{ item.title }}</span> <span class="muted">(not available yet)</span>
+                {% endif %}
+                {% if item.description %}<div class="muted">{{ item.description }}</div>{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endfor %}
+    <div class="prose">{{ page.footer|markdown }}</div>
+</article>
+{% endblock content %}

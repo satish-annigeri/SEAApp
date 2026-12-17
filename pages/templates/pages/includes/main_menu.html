@@ -1,16 +1,15 @@
-{% load wagtailcore_tags %}
-<nav class="main-menu" aria-label="Main menu">
+<nav class="main-menu" id="main-menu" aria-label="Main menu">
     <ul>
         {% if home %}
-        <li{% if home.active %} class="active"{% endif %}><a href="{% pageurl home.page %}">Home</a></li>
+        <li{% if home.active %} class="active"{% endif %}><a href="{{ home.url }}">Home</a></li>
         {% endif %}
         {% for item in items %}
         <li class="{% if item.active %}active{% endif %}{% if item.children %} has-submenu{% endif %}">
-            <a href="{% pageurl item.page %}">{{ item.page.title }}</a>
+            <a href="{{ item.url }}">{{ item.title }}</a>
             {% if item.children %}
             <ul class="submenu">
                 {% for child in item.children %}
-                <li><a href="{% pageurl child %}">{{ child.title }}</a></li>
+                <li{% if child.url == path %} class="active"{% endif %}><a href="{{ child.url }}">{{ child.title }}</a></li>
                 {% endfor %}
             </ul>
             {% endif %}
