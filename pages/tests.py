@@ -174,3 +174,19 @@ class ImportCurrentSiteTests(WagtailPageTestCase):
 
             with self.assertRaises(CommandError):
                 call_command("import_current_site", stdout=open("/dev/null", "w"))
+
+
+class AdminLogoutTests(WagtailPageTestCase):
+    def test_admin_logout_goes_to_public_home_page(self):
+        from django.contrib.auth import get_user_model
+        from django.urls import reverse
+
+        user = get_user_model().objects.create_superuser(
+            "admin", "admin@example.org", "pw-123456!"
+        )
+        self.client.force_login(user)
+        self.assertEqual(reverse("wagtailadmin_logout"), "/admin/logout/")
+        response = self.client.post(reverse("wagtailadmin_logout"))
+        self.assertRedirects(response, "/", fetch_redirect_response=False)
+        response = self.client.get(reverse("wagtailadmin_home"))
+        self.assertEqual(response.status_code, 302)  # logged out

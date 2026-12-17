@@ -7,8 +7,12 @@ from wagtail.documents import urls as wagtaildocs_urls
 
 from search import views as search_views
 
+from .views import AdminLogoutView
+
 urlpatterns = [
     path("django-admin/", admin.site.urls),
+    # Must come before the Wagtail admin URLs so that it replaces their logout.
+    path("admin/logout/", AdminLogoutView.as_view(), name="wagtailadmin_logout"),
     path("admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
     path("search/", search_views.search, name="search"),
