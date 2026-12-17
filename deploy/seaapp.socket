@@ -1,0 +1,11 @@
+# /etc/systemd/system/seaapp.socket
+[Unit]
+Description=SEA-India website socket
+
+[Socket]
+ListenStream=/run/seaapp/gunicorn.sock
+SocketUser=www-data
+SocketMode=600
+
+[Install]
+WantedBy=sockets.target

@@ -1,0 +1,8 @@
+# /etc/systemd/system/seaapp-backup.service
+[Unit]
+Description=Back up the SEA-India database and media
+
+[Service]
+Type=oneshot
+User=seaapp
+ExecStart=/usr/bin/python3 /srv/seaapp/app/deploy/backup.py

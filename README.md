@@ -1,0 +1,65 @@
+# SEA-India website and members app
+
+The website of the Structural Engineers' Association – India, built with
+[Wagtail](https://wagtail.org/) (a CMS on Django). Admins edit pages and menus
+in the Wagtail admin, writing page content in Markdown. The members app
+(applications, membership status and notifications) will be added to the
+same project.
+
+- Python 3.13, managed with [uv](https://docs.astral.sh/uv/)
+- Wagtail 7.4 LTS on Django 5.2 LTS
+- SQLite database
+- Deployed to a Linux VPS with nginx and gunicorn: see [DEPLOY.md](DEPLOY.md)
+
+## Run it on your computer
+
+1. Install uv: <https://docs.astral.sh/uv/getting-started/installation/>
+2. Get the code and install the dependencies:
+
+   ```sh
+   git clone https://github.com/satish-annigeri/SEAApp.git
+   cd SEAApp
+   uv sync
+   ```
+
+3. Create your settings file, then set `DJANGO_SECRET_KEY` in it to any long random string:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+4. Create the database and an admin account, then start the site:
+
+   ```sh
+   uv run python manage.py migrate
+   uv run python manage.py createsuperuser
+   uv run python manage.py runserver
+   ```
+
+5. Open <http://localhost:8000/> for the site and <http://localhost:8000/admin/> for the admin.
+
+## Editing pages and menus
+
+- Add pages in the admin under **Pages**. A *Standard page* has a title, an
+  optional one-line intro, and a body written in Markdown.
+- To show a page in the main menu, tick **Show in menus** on its *Promote*
+  tab. Pages placed under it, with the same box ticked, form its sub-menu.
+- Reorder menu items by reordering the pages in the page explorer.
+- The organisation name, tagline and contact details in the footer are under
+  **Settings → Site details**.
+
+## Secrets
+
+All secrets and per-server settings go in `.env`, which git ignores. Never
+commit it. `.env.example` lists every setting with a placeholder.
+
+## Checks
+
+```sh
+uv run pytest            # tests
+uv run ruff check .      # lint
+uv run ruff format .     # format
+```
+
+GitHub Actions runs the lint, a missing-migrations check and the tests on
+every push and pull request.
