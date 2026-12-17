@@ -173,6 +173,7 @@ def reject(application, user, reason):
     application.decided_at = timezone.now()
     application.save()
     application.log("Rejected", actor=user, note=reason)
+    application.purge_aadhaar()
     notify.send(
         "application_rejected",
         {"name": application.applicant_name, "reason": reason},
@@ -239,6 +240,10 @@ def approve(application, user, note=""):
     application.log(
         f"Approved: membership number {member.membership_number}", actor=user, note=note
     )
+    application.purge_aadhaar()
+    if application.aadhaar_last4:
+        member.aadhaar_last4 = application.aadhaar_last4
+        member.save(update_fields=["aadhaar_last4"])
 
     uid = urlsafe_base64_encode(force_bytes(login.pk))
     token = default_token_generator.make_token(login)

@@ -35,6 +35,7 @@
         {% else %}
             <tr><th>Name</th><td>{{ app.full_name }}</td></tr>
             <tr><th>Date of birth</th><td>{{ app.date_of_birth|date:"j M Y" }}</td></tr>
+            <tr><th>Aadhaar number</th><td>{% if app.aadhaar_number %}{{ app.aadhaar_number|slice:":4" }} {{ app.aadhaar_number|slice:"4:8" }} {{ app.aadhaar_number|slice:"8:" }} <span class="w-text-grey-400">(deleted after the decision)</span>{% elif app.aadhaar_last4 %}Last 4 digits: {{ app.aadhaar_last4 }}{% else %}–{% endif %}</td></tr>
             <tr><th>Office address</th><td>{{ app.office_address|linebreaksbr }}<br>{{ app.office_city }} {{ app.office_district }} {{ app.office_state }}</td></tr>
             <tr><th>Residential address</th><td>{{ app.residential_address|linebreaksbr }}<br>{{ app.residential_city }}, {{ app.residential_district }}, {{ app.residential_state }}</td></tr>
             <tr><th>Qualification</th><td>{{ app.qualification_level }} {{ app.degree }}, {{ app.university }}, {{ app.year_of_award }}</td></tr>

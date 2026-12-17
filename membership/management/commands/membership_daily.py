@@ -4,6 +4,8 @@
   (Student memberships end with the programme) and marks them Due.
 - Marks members Lapsed the day after their membership ends.
 - Marks lapsed members Removed once the grace period is over.
+- Deletes applications whose email was never confirmed after 30 days,
+  with their documents (including any Aadhaar card).
 - On Mondays, emails admins a summary of what is waiting.
 """
 
@@ -18,6 +20,7 @@ from membership.models import Application, Member, MembershipSettings
 
 M = Member.Status
 S = Application.Status
+UNCONFIRMED_DAYS = 30
 
 
 class Command(BaseCommand):
@@ -85,10 +88,22 @@ class Command(BaseCommand):
             member.save(update_fields=["status", "status_reason"])
             removed += 1
 
+        stale = Application.objects.filter(
+            status=S.UNCONFIRMED,
+            created_at__lt=timezone.now() - timedelta(days=UNCONFIRMED_DAYS),
+        )
+        deleted = 0
+        for application in stale:
+            application.delete_with_files()
+            deleted += 1
+
         if summary or today.weekday() == 0:
             self.send_summary(today)
 
-        self.stdout.write(f"{due} due, {lapsed} lapsed, {removed} removed.")
+        self.stdout.write(
+            f"{due} due, {lapsed} lapsed, {removed} removed, "
+            f"{deleted} unconfirmed applications deleted."
+        )
 
     def send_summary(self, today):
         context = {
