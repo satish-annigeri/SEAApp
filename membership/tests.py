@@ -67,6 +67,7 @@ class MembershipTestCase(TestCase):
         data = {
             "full_name": "Asha Rao",
             "date_of_birth": "1985-04-01",
+            "aadhaar_number": "2345 6789 0124",
             "email": "asha@example.com",
             "mobile": "9876543210",
             "office_address": "Rao Consultants",
@@ -90,7 +91,7 @@ class MembershipTestCase(TestCase):
             "declaration": "on",
             "doc_photo": upload("photo.jpg"),
             "doc_degree": upload(),
-            "doc_address": upload(),
+            "doc_aadhaar": upload("aadhaar.pdf"),
         }
         data.update(overrides)
         return data
@@ -423,3 +424,72 @@ class EmailTemplateTests(MembershipTestCase):
             reverse("membership:apply", args=["life"]), self.life_post_data()
         )
         self.assertEqual(mail.outbox[0].subject, "Please confirm, Asha Rao")
+
+
+class AadhaarTests(MembershipTestCase):
+    def test_verhoeff_check(self):
+        from membership.models import verhoeff_valid
+
+        self.assertTrue(verhoeff_valid("2363"))
+        self.assertTrue(verhoeff_valid("234567890124"))
+        self.assertFalse(verhoeff_valid("234567890125"))
+
+    def test_invalid_aadhaar_is_refused(self):
+        data = self.life_post_data(aadhaar_number="2345 6789 0125")
+        response = self.client.post(reverse("membership:apply", args=["life"]), data)
+        self.assertContains(response, "valid 12-digit Aadhaar number")
+        self.assertFalse(Application.objects.exists())
+
+    def test_number_is_stored_without_spaces_until_decision(self):
+        app = self.submitted_application()
+        self.assertEqual(app.aadhaar_number, "234567890124")
+        self.assertEqual(app.documents.filter(kind="aadhaar").count(), 1)
+
+    def decide(self, approve):
+        app = self.submitted_application()
+        path = app.documents.get(kind="aadhaar").file.path
+        for member in self.committee:
+            workflow.record_vote(app, member, "recommend" if approve else "reject")
+        app.refresh_from_db()
+        if approve:
+            workflow.approve(app, self.president)
+        else:
+            workflow.reject(app, self.president, "Not eligible.")
+        app.refresh_from_db()
+        return app, path
+
+    def test_approval_keeps_only_last_four_digits(self):
+        import os
+
+        app, path = self.decide(approve=True)
+        self.assertEqual(app.aadhaar_number, "")
+        self.assertEqual(app.aadhaar_last4, "0124")
+        self.assertEqual(Member.objects.get().aadhaar_last4, "0124")
+        self.assertFalse(app.documents.filter(kind="aadhaar").exists())
+        self.assertFalse(os.path.exists(path))
+        self.assertTrue(app.documents.filter(kind="degree").exists())
+
+    def test_rejection_also_deletes_aadhaar(self):
+        import os
+
+        app, path = self.decide(approve=False)
+        self.assertEqual(app.aadhaar_number, "")
+        self.assertEqual(app.aadhaar_last4, "0124")
+        self.assertFalse(os.path.exists(path))
+
+    def test_unconfirmed_applications_are_deleted_after_30_days(self):
+        from django.utils import timezone
+
+        self.client.post(
+            reverse("membership:apply", args=["life"]), self.life_post_data()
+        )
+        app = Application.objects.get()
+        path = app.documents.get(kind="aadhaar").file.path
+        Application.objects.filter(pk=app.pk).update(
+            created_at=timezone.now() - timedelta(days=31)
+        )
+        call_command("membership_daily", stdout=open("/dev/null", "w"))
+        self.assertFalse(Application.objects.exists())
+        import os
+
+        self.assertFalse(os.path.exists(path))

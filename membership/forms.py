@@ -1,4 +1,5 @@
 from django import forms
+from django.core.validators import MaxLengthValidator
 from django.db import models
 from django.forms import inlineformset_factory
 
@@ -18,6 +19,7 @@ D = ApplicationDocument.Kind
 INDIVIDUAL_FIELDS = [
     "full_name",
     "date_of_birth",
+    "aadhaar_number",
     "email",
     "mobile",
     "office_address",
@@ -58,6 +60,7 @@ REQUIRED = {
     "individual": [
         "full_name",
         "date_of_birth",
+        "aadhaar_number",
         "residential_address",
         "residential_city",
         "residential_state",
@@ -80,13 +83,13 @@ REQUIRED = {
 INDIVIDUAL_DOCUMENTS = [
     (D.PHOTO, True),
     (D.DEGREE, True),
-    (D.ADDRESS, True),
+    (D.AADHAAR, True),
     (D.PAYMENT, False),
 ]
 STUDENT_DOCUMENTS = [
     (D.PHOTO, True),
     (D.ENROLMENT, True),
-    (D.ADDRESS, True),
+    (D.AADHAAR, True),
     (D.PAYMENT, False),
 ]
 INSTITUTION_DOCUMENTS = [
@@ -170,6 +173,16 @@ class ApplicationForm(forms.ModelForm):
             self.fields[name].required = True
         if not self.is_bound:
             self.initial["payment_amount"] = category.fee
+        if "aadhaar_number" in self.fields:
+            # Accept "1234 5678 9012"; clean_aadhaar_number strips the spaces.
+            field = self.fields["aadhaar_number"]
+            field.max_length = None
+            field.validators = [
+                v for v in field.validators if not isinstance(v, MaxLengthValidator)
+            ]
+            field.widget.attrs.update(
+                {"maxlength": "14", "inputmode": "numeric", "autocomplete": "off"}
+            )
         if category.is_institution:
             self.fields["email"].label = "Official email"
             self.fields["mobile"].label = "Phone"
@@ -179,6 +192,8 @@ class ApplicationForm(forms.ModelForm):
             name = f"doc_{kind}"
             multiple = kind.startswith("nominee_")
             label = D(kind).label + (" (one file for each nominee)" if multiple else "")
+            if kind == D.AADHAAR:
+                label += " (also serves as address proof; deleted after the decision)"
             field_class = MultipleFileField if multiple else forms.FileField
             field = field_class(
                 label=label,
@@ -191,6 +206,17 @@ class ApplicationForm(forms.ModelForm):
             self.document_fields.append(name)
         # Move the declaration to the end.
         self.fields["declaration"] = self.fields.pop("declaration")
+
+    def clean_aadhaar_number(self):
+        # Accept the number as printed on the card, with spaces.
+        value = "".join(
+            ch for ch in self.cleaned_data.get("aadhaar_number", "") if ch.isdigit()
+        )
+        from .models import validate_aadhaar
+
+        if value:
+            validate_aadhaar(value)
+        return value
 
     def field_group(self, names):
         return [self[n] for n in names if n in self.fields]
@@ -209,7 +235,10 @@ class ApplicationForm(forms.ModelForm):
             ]
         else:
             sections = [
-                ("Applicant", ["full_name", "date_of_birth", "email", "mobile"]),
+                (
+                    "Applicant",
+                    ["full_name", "date_of_birth", "aadhaar_number", "email", "mobile"],
+                ),
                 (
                     "Office address",
                     [

@@ -2,6 +2,7 @@ import uuid
 from pathlib import Path
 
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.files.storage import FileSystemStorage
 from django.core.validators import FileExtensionValidator
 from django.db import models
@@ -18,6 +19,50 @@ def private_storage():
 
 
 ALLOWED_UPLOADS = ["pdf", "jpg", "jpeg", "png"]
+
+# Verhoeff checksum tables. The last digit of every Aadhaar number is a
+# Verhoeff check digit, so this catches most typing mistakes.
+_D = [
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    [1, 2, 3, 4, 0, 6, 7, 8, 9, 5],
+    [2, 3, 4, 0, 1, 7, 8, 9, 5, 6],
+    [3, 4, 0, 1, 2, 8, 9, 5, 6, 7],
+    [4, 0, 1, 2, 3, 9, 5, 6, 7, 8],
+    [5, 9, 8, 7, 6, 0, 4, 3, 2, 1],
+    [6, 5, 9, 8, 7, 1, 0, 4, 3, 2],
+    [7, 6, 5, 9, 8, 2, 1, 0, 4, 3],
+    [8, 7, 6, 5, 9, 3, 2, 1, 0, 4],
+    [9, 8, 7, 6, 5, 4, 3, 2, 1, 0],
+]
+_P = [
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+    [1, 5, 7, 6, 2, 8, 3, 0, 9, 4],
+    [5, 8, 0, 3, 7, 9, 6, 1, 4, 2],
+    [8, 9, 1, 6, 0, 4, 3, 5, 2, 7],
+    [9, 4, 5, 3, 1, 2, 6, 8, 7, 0],
+    [4, 2, 8, 6, 5, 7, 3, 9, 0, 1],
+    [2, 7, 9, 3, 8, 0, 6, 4, 1, 5],
+    [7, 0, 4, 6, 9, 1, 3, 2, 5, 8],
+]
+
+
+def verhoeff_valid(number):
+    c = 0
+    for i, digit in enumerate(reversed(number)):
+        c = _D[c][_P[i % 8][int(digit)]]
+    return c == 0
+
+
+def validate_aadhaar(value):
+    if not (
+        len(value) == 12
+        and value.isdigit()
+        and value[0] not in "01"
+        and verhoeff_valid(value)
+    ):
+        raise ValidationError("Enter a valid 12-digit Aadhaar number.")
+
+
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 
 
@@ -128,6 +173,15 @@ class Application(models.Model):
     # Individual applicants (Life and Student)
     full_name = models.CharField(max_length=200, blank=True)
     date_of_birth = models.DateField(null=True, blank=True)
+    aadhaar_number = models.CharField(
+        max_length=12,
+        blank=True,
+        validators=[validate_aadhaar],
+        verbose_name="Aadhaar number",
+        help_text="Kept only while your application is reviewed. After the decision, "
+        "only the last 4 digits are kept and the copy of your card is deleted.",
+    )
+    aadhaar_last4 = models.CharField(max_length=4, blank=True, editable=False)
     office_address = models.TextField(blank=True)
     office_city = models.CharField(max_length=100, blank=True)
     office_district = models.CharField(max_length=100, blank=True)
@@ -254,6 +308,28 @@ class Application(models.Model):
             application=self, actor=actor, action=action, note=note
         )
 
+    def purge_aadhaar(self, actor=None):
+        """Keep only the last 4 digits of the Aadhaar number and delete the card.
+
+        Called once the application is decided (approved or rejected).
+        """
+        cards = list(self.documents.filter(kind=ApplicationDocument.Kind.AADHAAR))
+        if not self.aadhaar_number and not cards:
+            return
+        if self.aadhaar_number:
+            self.aadhaar_last4 = self.aadhaar_number[-4:]
+            self.aadhaar_number = ""
+            self.save(update_fields=["aadhaar_number", "aadhaar_last4"])
+        for card in cards:
+            card.delete_with_file()
+        self.log("Aadhaar number and card deleted; last 4 digits kept", actor=actor)
+
+    def delete_with_files(self):
+        """Delete the application together with its uploaded files."""
+        for document in self.documents.all():
+            document.file.delete(save=False)
+        self.delete()
+
 
 class Nominee(models.Model):
     """One of the two representatives an institution nominates."""
@@ -300,6 +376,7 @@ class ApplicationDocument(models.Model):
         PHOTO = "photo", "Photograph"
         DEGREE = "degree", "Postgraduate degree certificate"
         ENROLMENT = "enrolment", "Proof of enrolment"
+        AADHAAR = "aadhaar", "Aadhaar card"
         ADDRESS = "address", "Address proof"
         PAYMENT = "payment", "Proof of payment"
         REGISTRATION = (
@@ -331,6 +408,10 @@ class ApplicationDocument(models.Model):
 
     def __str__(self):
         return f"{self.get_kind_display()}: {self.original_name}"
+
+    def delete_with_file(self):
+        self.file.delete(save=False)
+        self.delete()
 
 
 class Vote(models.Model):
@@ -412,6 +493,9 @@ class Member(models.Model):
     city = models.CharField(max_length=100, blank=True)
     state = models.CharField(max_length=100, blank=True)
     employer = models.CharField(max_length=200, blank=True)
+    aadhaar_last4 = models.CharField(
+        max_length=4, blank=True, verbose_name="Aadhaar (last 4 digits)"
+    )
     start_date = models.DateField(default=timezone.localdate)
     expiry_date = models.DateField(
         null=True, blank=True, help_text="Empty for lifetime memberships."
@@ -441,7 +525,7 @@ class Member(models.Model):
             ],
             heading="Address",
         ),
-        FieldPanel("employer"),
+        FieldRowPanel([FieldPanel("employer"), FieldPanel("aadhaar_last4")]),
         FieldRowPanel([FieldPanel("start_date"), FieldPanel("expiry_date")]),
         FieldPanel("show_in_directory"),
         FieldPanel("user"),
