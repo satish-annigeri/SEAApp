@@ -1,0 +1,29 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% block main_content %}
+<nav class="w-tabs__list" style="margin-bottom:1.5rem; display:flex; gap:1rem; flex-wrap:wrap;">
+    {% for key, label in filters %}
+    <a href="?show={{ key }}" class="button {% if key == current %}button-primary{% else %}button-secondary{% endif %} button-small">{{ label }}</a>
+    {% endfor %}
+</nav>
+{% if applications %}
+<table class="listing">
+    <thead>
+        <tr><th>Applicant</th><th>Category</th><th>Submitted</th><th>Status</th><th>Committee votes</th><th>Payment</th></tr>
+    </thead>
+    <tbody>
+        {% for app in applications %}
+        <tr>
+            <td><a href="{% url 'membership_admin:application' app.pk %}"><strong>{{ app.applicant_name }}</strong></a>{% if app.pk in my_votes %} <span class="status-tag">you voted</span>{% endif %}</td>
+            <td>{{ app.category.name }}</td>
+            <td>{{ app.submitted_at|date:"j M Y" }}</td>
+            <td>{{ app.get_status_display }}</td>
+            <td>{{ app.vote_summary.total }} of {{ committee_size }}{% if app.vote_summary.reject %} ({{ app.vote_summary.reject }} reject){% endif %}</td>
+            <td>{% if app.payment_confirmed %}Confirmed{% else %}Not yet confirmed{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No applications here.</p>
+{% endif %}
+{% endblock %}

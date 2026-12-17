@@ -1,0 +1,10 @@
+# /etc/systemd/system/seaapp-daily.timer
+[Unit]
+Description=Run SEA-India membership upkeep every morning
+
+[Timer]
+OnCalendar=*-*-* 07:00:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

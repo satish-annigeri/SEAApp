@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Your application{% endblock %}
+{% block content %}
+<article class="page">
+    <h1>Your membership application</h1>
+    {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+    <dl class="facts">
+        <dt>Applicant</dt><dd>{{ application.applicant_name }}</dd>
+        <dt>Category</dt><dd>{{ application.category.name }}</dd>
+        <dt>Submitted</dt><dd>{{ application.submitted_at|date:"j F Y" }}</dd>
+        <dt>Status</dt><dd><strong>{{ application.get_status_display }}</strong></dd>
+    </dl>
+    {% if application.status == "info_requested" %}
+    <h2>The committee needs more information</h2>
+    <div class="note">{{ application.info_request|linebreaks }}</div>
+    <form method="post" enctype="multipart/form-data" class="form">
+        {% csrf_token %}
+        {% for field in form %}{% include "membership/includes/field.html" %}{% endfor %}
+        <button class="button" type="submit">Send reply</button>
+    </form>
+    {% elif application.status == "approved" %}
+    <p>Your application has been approved. We have emailed you a link to set the password for your <a href="{% url 'membership:login' %}">member account</a>.</p>
+    {% elif application.status == "rejected" %}
+    <p>Your application was not approved.{% if application.decision_reason %} Reason: {{ application.decision_reason }}{% endif %}</p>
+    {% else %}
+    <p>The membership committee is reviewing your application. We will email you when there is news. You can return to this page with the link in your email.</p>
+    {% endif %}
+</article>
+{% endblock %}

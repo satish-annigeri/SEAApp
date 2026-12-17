@@ -1,0 +1,10 @@
+# /etc/systemd/system/seaapp-daily.service
+[Unit]
+Description=SEA-India daily membership statuses and reminders
+
+[Service]
+Type=oneshot
+User=seaapp
+WorkingDirectory=/srv/seaapp/app
+EnvironmentFile=/srv/seaapp/app/.env
+ExecStart=/home/seaapp/.local/bin/uv run --frozen --no-dev python manage.py membership_daily

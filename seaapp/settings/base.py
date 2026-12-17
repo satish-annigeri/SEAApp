@@ -34,6 +34,7 @@ CSRF_TRUSTED_ORIGINS = env.list("DJANGO_CSRF_TRUSTED_ORIGINS", default=[])
 INSTALLED_APPS = [
     "home",
     "pages",
+    "membership",
     "search",
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
@@ -162,6 +163,21 @@ STATIC_URL = "/static/"
 
 MEDIA_ROOT = env.path("DJANGO_MEDIA_ROOT", default=BASE_DIR / "media")
 MEDIA_URL = "/media/"
+
+# Applicants' documents: kept outside MEDIA_ROOT so the web server never
+# serves them directly. Admins download them through a permission check.
+PRIVATE_MEDIA_ROOT = env.path(
+    "DJANGO_PRIVATE_MEDIA_ROOT", default=BASE_DIR / "private_media"
+)
+
+# Members log in on the public site; admins use the Wagtail admin.
+LOGIN_URL = "membership:login"
+LOGIN_REDIRECT_URL = "membership:dashboard"
+PASSWORD_RESET_TIMEOUT = 7 * 24 * 60 * 60  # approval emails' links last a week
+
+# Uploads up to 5 MB each, several per application.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 
 # Default storage settings
 # See https://docs.djangoproject.com/en/5.2/ref/settings/#std-setting-STORAGES

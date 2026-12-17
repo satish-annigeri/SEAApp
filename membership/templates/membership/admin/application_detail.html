@@ -1,0 +1,115 @@
+{% extends "wagtailadmin/generic/base.html" %}
+{% block main_content %}
+<p><a href="{% url 'membership_admin:applications' %}">&larr; All applications</a></p>
+
+<section style="margin-bottom:2rem">
+    <h2 class="w-h3">Summary</h2>
+    <dl style="display:grid; grid-template-columns:max-content 1fr; gap:.4rem 1.5rem">
+        <dt>Category</dt><dd>{{ app.category.name }} (fee ₹{{ app.category.fee }})</dd>
+        <dt>Status</dt><dd>{{ app.get_status_display }}</dd>
+        <dt>Submitted</dt><dd>{{ app.submitted_at|date:"j F Y, H:i"|default:"Not yet" }}</dd>
+        <dt>Email</dt><dd>{{ app.email }}</dd>
+        <dt>Phone</dt><dd>{{ app.mobile }}</dd>
+        <dt>Payment</dt><dd>₹{{ app.payment_amount }} on {{ app.payment_date|date:"j M Y" }} by {{ app.get_payment_mode_display }}, transaction {{ app.payment_reference }} — {% if app.payment_confirmed %}<strong>confirmed</strong>{% else %}<strong>not yet confirmed</strong>{% endif %}</dd>
+        {% if app.info_request and app.status == "info_requested" %}<dt>Asked applicant for</dt><dd>{{ app.info_request|linebreaksbr }}</dd>{% endif %}
+        {% if app.decision_reason %}<dt>Decision note</dt><dd>{{ app.decision_reason|linebreaksbr }}</dd>{% endif %}
+    </dl>
+    {% if can_confirm_payment %}
+    <form method="post" style="margin-top:1rem">{% csrf_token %}<input type="hidden" name="action" value="confirm_payment">
+        <button class="button button-secondary button-small">Mark payment as confirmed</button>
+    </form>
+    {% endif %}
+</section>
+
+<section style="margin-bottom:2rem">
+    <h2 class="w-h3">Application details</h2>
+    <table class="listing">
+        <tbody>
+        {% if app.category.is_institution %}
+            <tr><th>Organisation</th><td>{{ app.organisation_name }} ({{ app.organisation_type }})</td></tr>
+            <tr><th>Established</th><td>{{ app.established_on|date:"j M Y" }}</td></tr>
+            <tr><th>Registration number</th><td>{{ app.registration_number }}</td></tr>
+            <tr><th>Registered office</th><td>{{ app.registered_address|linebreaksbr }}<br>{{ app.city }}, {{ app.district }}, {{ app.state }} {{ app.pin_code }}</td></tr>
+            <tr><th>Website</th><td>{{ app.website }}</td></tr>
+            <tr><th>Authorised signatory</th><td>{{ app.signatory_name }}, {{ app.signatory_designation }}</td></tr>
+        {% else %}
+            <tr><th>Name</th><td>{{ app.full_name }}</td></tr>
+            <tr><th>Date of birth</th><td>{{ app.date_of_birth|date:"j M Y" }}</td></tr>
+            <tr><th>Office address</th><td>{{ app.office_address|linebreaksbr }}<br>{{ app.office_city }} {{ app.office_district }} {{ app.office_state }}</td></tr>
+            <tr><th>Residential address</th><td>{{ app.residential_address|linebreaksbr }}<br>{{ app.residential_city }}, {{ app.residential_district }}, {{ app.residential_state }}</td></tr>
+            <tr><th>Qualification</th><td>{{ app.qualification_level }} {{ app.degree }}, {{ app.university }}, {{ app.year_of_award }}</td></tr>
+            <tr><th>Experience</th><td>Academics/research: {{ app.experience_academic_years|default:"–" }} years. Professional/field: {{ app.experience_professional_years|default:"–" }} years.</td></tr>
+            {% if app.category.is_student %}<tr><th>Programme</th><td>{{ app.programme }}, expected to end {{ app.programme_end_date|date:"j M Y" }}</td></tr>{% endif %}
+        {% endif %}
+        </tbody>
+    </table>
+    {% for n in nominees %}
+    <h3 class="w-h4" style="margin-top:1rem">Nominee {{ forloop.counter }}</h3>
+    <p>{{ n.name }}, {{ n.designation }}. {{ n.degree }}, {{ n.university }}, {{ n.year_of_award }}. Academics/research {{ n.experience_academic_years|default:"–" }} years, professional/field {{ n.experience_professional_years|default:"–" }} years.</p>
+    {% endfor %}
+</section>
+
+<section style="margin-bottom:2rem">
+    <h2 class="w-h3">Documents</h2>
+    <ul>
+        {% for doc in documents %}
+        <li><a href="{% url 'membership:document' doc.pk %}" target="_blank" rel="noopener">{{ doc.get_kind_display }}</a> <span class="w-text-grey-400">({{ doc.original_name }}, uploaded {{ doc.uploaded_at|date:"j M Y" }})</span></li>
+        {% empty %}
+        <li>No documents uploaded.</li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section style="margin-bottom:2rem">
+    <h2 class="w-h3">Committee votes ({{ votes|length }} of {{ settings.committee_size }})</h2>
+    <ul>
+        {% for vote in votes %}
+        <li><strong>{{ vote.voter.get_full_name|default:vote.voter.get_username }}</strong>: {{ vote.get_decision_display }}{% if vote.note %} — {{ vote.note }}{% endif %}</li>
+        {% empty %}
+        <li>No votes yet.</li>
+        {% endfor %}
+    </ul>
+
+    {% if can_vote %}
+    <form method="post" style="margin-top:1rem; max-width:40rem">{% csrf_token %}
+        <input type="hidden" name="action" value="vote">
+        <h3 class="w-h4">{% if my_vote %}Change your vote{% else %}Your vote{% endif %}</h3>
+        {{ vote_form.as_p }}
+        <button class="button">Record vote</button>
+    </form>
+    {% endif %}
+</section>
+
+{% if can_decide %}
+<section style="margin-bottom:2rem">
+    <h2 class="w-h3">President's decision</h2>
+    {% if not can_approve %}<p class="help-block help-warning">At least one committee member recommended rejection, so the application can only be rejected.</p>{% endif %}
+    {% if not app.payment_confirmed %}<p class="help-block help-warning">The payment has not been confirmed yet.</p>{% endif %}
+    <form method="post" style="max-width:40rem">{% csrf_token %}
+        <input type="hidden" name="action" value="decide">
+        {{ decision_form.as_p }}
+        <button class="button">Save decision</button>
+    </form>
+</section>
+{% endif %}
+
+{% if can_request_info %}
+<section style="margin-bottom:2rem">
+    <h2 class="w-h3">Ask the applicant for more information</h2>
+    <form method="post" style="max-width:40rem">{% csrf_token %}
+        <input type="hidden" name="action" value="request_info">
+        {{ info_form.as_p }}
+        <button class="button button-secondary">Send request</button>
+    </form>
+</section>
+{% endif %}
+
+<section>
+    <h2 class="w-h3">History</h2>
+    <ul>
+        {% for entry in log %}
+        <li>{{ entry.created_at|date:"j M Y, H:i" }}: {{ entry.action }}{% if entry.actor %} by {{ entry.actor.get_full_name|default:entry.actor.get_username }}{% endif %}{% if entry.note %} — {{ entry.note|linebreaksbr }}{% endif %}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}My membership{% endblock %}
+{% block content %}
+<article class="page">
+    <h1>My membership</h1>
+    {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% if member %}
+    <div class="status-card status-{{ member.status }}">
+        <p class="status-label">{{ member.get_status_display }}</p>
+        <p class="status-name">{{ member.name }}</p>
+        <dl class="facts">
+            <dt>Membership number</dt><dd>{{ member.membership_number }}</dd>
+            <dt>Category</dt><dd>{{ member.category.name }}</dd>
+            <dt>Member since</dt><dd>{{ member.start_date|date:"j F Y" }}</dd>
+            <dt>Valid until</dt><dd>{% if member.expiry_date %}{{ member.expiry_date|date:"j F Y" }}{% else %}Lifetime{% endif %}</dd>
+            {% if member.status_reason %}<dt>Note</dt><dd>{{ member.status_reason }}</dd>{% endif %}
+        </dl>
+    </div>
+    <p><a href="{% url 'membership:profile' %}">Edit my contact details</a></p>
+
+    <h2>Payments</h2>
+    {% if payments %}
+    <div class="prose"><table>
+        <thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>For</th></tr></thead>
+        <tbody>{% for p in payments %}<tr><td>{{ p.paid_on|date:"j M Y" }}</td><td>₹{{ p.amount|floatformat:"0g" }}</td><td>{{ p.get_mode_display }}</td><td>{{ p.reference }}</td><td>{{ p.covers }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+    {% else %}<p class="muted">No payments recorded.</p>{% endif %}
+    {% else %}
+    <p>There is no membership linked to this login.</p>
+    {% endif %}
+
+    <h2 id="notifications">Notifications{% if unread %} ({{ unread }} unread){% endif %}</h2>
+    {% if notifications %}
+    <ul class="notification-list">
+        {% for n in notifications %}
+        <li class="{% if not n.read_at %}unread{% endif %}">
+            <a href="{% url 'membership:notification' n.pk %}">{{ n.title }}</a>
+            <span class="muted">{{ n.created_at|date:"j M Y" }}</span>
+        </li>
+        {% endfor %}
+    </ul>
+    {% if unread %}<form method="post" action="{% url 'membership:notifications_read' %}">{% csrf_token %}<button class="button-link" type="submit">Mark all as read</button></form>{% endif %}
+    {% else %}<p class="muted">No notifications.</p>{% endif %}
+
+    <form method="post" action="{% url 'membership:logout' %}">{% csrf_token %}<button class="button-link" type="submit">Log out</button></form>
+</article>
+{% endblock %}

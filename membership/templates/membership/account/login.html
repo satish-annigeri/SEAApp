@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Member login{% endblock %}
+{% block content %}
+<article class="page narrow">
+    <h1>Member login</h1>
+    {% if form.errors %}<div class="alert alert-error">Your email and password didn't match. Please try again.</div>{% endif %}
+    <form method="post" class="form">
+        {% csrf_token %}
+        <div class="field"><label for="id_username">Email</label><input type="email" name="username" id="id_username" autocomplete="email" required autofocus value="{{ form.username.value|default:'' }}"></div>
+        <div class="field"><label for="id_password">Password</label><input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="button" type="submit">Log in</button>
+    </form>
+    <p><a href="{% url 'membership:password_reset' %}">Forgotten your password, or setting it for the first time?</a></p>
+    <p>Not a member yet? <a href="{% url 'membership:choose_category' %}">Apply for membership</a>.</p>
+</article>
+{% endblock %}

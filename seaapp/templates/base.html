@@ -28,6 +28,7 @@
                     <label class="visually-hidden" for="header-search-input">Search the site</label>
                     <input id="header-search-input" type="search" name="query" placeholder="Search">
                 </form>
+                <a class="account-link" href="{% url 'membership:dashboard' %}">{% if request.user.is_authenticated %}My membership{% else %}Member login{% endif %}</a>
                 <button class="menu-toggle" type="button" aria-controls="main-menu" aria-expanded="false">Menu</button>
             </div>
             <div class="nav-bar">
