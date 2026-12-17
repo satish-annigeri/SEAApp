@@ -1,0 +1,30 @@
+[project]
+name = "seaapp"
+version = "0.1.0"
+description = "Website and members app for the Structural Engineers' Association – India"
+requires-python = ">=3.13"
+dependencies = [
+    "django>=5.2,<5.3",
+    "django-environ>=0.14.0",
+    "gunicorn>=27.0.1",
+    "wagtail>=7.4,<7.5",
+    "wagtail-markdown>=0.15.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.7",
+]
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "seaapp.settings.test"
+python_files = ["tests.py", "test_*.py"]
+
+[tool.ruff]
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "DJ"]
+ignore = ["E501"]  # line length is left to ruff format

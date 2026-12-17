@@ -1,0 +1,21 @@
+# /etc/systemd/system/seaapp.service
+# Runs the site with gunicorn. nginx talks to it through /run/seaapp/gunicorn.sock.
+[Unit]
+Description=SEA-India website (gunicorn)
+Requires=seaapp.socket
+After=network.target
+
+[Service]
+Type=notify
+User=seaapp
+Group=www-data
+WorkingDirectory=/srv/seaapp/app
+EnvironmentFile=/srv/seaapp/app/.env
+ExecStart=/home/seaapp/.local/bin/uv run --frozen --no-dev gunicorn seaapp.wsgi:application --workers 3 --timeout 60 --access-logfile -
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+Restart=on-failure
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
