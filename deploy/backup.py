@@ -1,4 +1,4 @@
-"""Nightly backup of the SQLite database and uploaded media.
+"""Nightly backup of the SQLite database, uploaded media and applicants' documents.
 
 Uses SQLite's online backup API, so the copy is consistent even while the
 site is running. Keeps the newest KEEP_DAYS backups in BACKUP_DIR.
@@ -16,6 +16,7 @@ from pathlib import Path
 
 DB_PATH = Path(os.environ.get("BACKUP_DB_PATH", "/srv/seaapp/data/db.sqlite3"))
 MEDIA_DIR = Path(os.environ.get("BACKUP_MEDIA_DIR", "/srv/seaapp/media"))
+PRIVATE_DIR = Path(os.environ.get("BACKUP_PRIVATE_DIR", "/srv/seaapp/private_media"))
 BACKUP_DIR = Path(os.environ.get("BACKUP_DIR", "/srv/seaapp/backups"))
 KEEP_DAYS = int(os.environ.get("BACKUP_KEEP_DAYS", "14"))
 
@@ -32,9 +33,10 @@ def main() -> None:
     if result != "ok":
         raise SystemExit(f"Backup failed integrity check: {result}")
 
-    if MEDIA_DIR.exists():
-        with tarfile.open(BACKUP_DIR / f"media_{stamp}.tar.gz", "w:gz") as tar:
-            tar.add(MEDIA_DIR, arcname="media")
+    with tarfile.open(BACKUP_DIR / f"media_{stamp}.tar.gz", "w:gz") as tar:
+        for folder in (MEDIA_DIR, PRIVATE_DIR):
+            if folder.exists():
+                tar.add(folder, arcname=folder.name)
 
     cutoff = time.time() - KEEP_DAYS * 86400
     for old in BACKUP_DIR.glob("*_*"):

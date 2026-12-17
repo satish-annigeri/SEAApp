@@ -64,6 +64,30 @@ same project.
 - The organisation name, tagline and contact details in the footer are under
   **Settings → Site details**.
 
+## Membership
+
+- Applicants apply at `/apply/`. They confirm their email address, then the
+  application waits for the committee in the admin under **Membership →
+  Applications**.
+- Each of the three committee members records a vote. Once all three have
+  voted, the President approves or rejects. By default one reject vote
+  blocks approval; this and the grace period are under **Settings →
+  Membership settings**.
+- Approval creates the member record, numbers it, records the payment and
+  emails the member a link to set a password. Members log in at
+  `/account/login/` to see their status, payments and notifications.
+- Applicants' documents are stored in `private_media/`, outside the public
+  media folder, and only admins with a membership role can open them.
+- The wording of every email is editable under **Membership → Email
+  templates**.
+- `uv run python manage.py membership_daily` updates statuses and sends
+  reminders; the server runs it every morning.
+
+To try the review flow locally, create admin accounts for the committee
+and the President and add them to the groups of those names under
+**Settings → Users**. Emails are printed in the terminal running
+`runserver`.
+
 ## Secrets
 
 All secrets and per-server settings go in `.env`, which git ignores. Never

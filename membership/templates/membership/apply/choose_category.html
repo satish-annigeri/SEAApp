@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Apply for membership{% endblock %}
+{% block content %}
+<article class="page">
+    <h1>Apply for membership</h1>
+    <p class="intro">Choose the category you are applying for. Pay the fee first: the form asks for the payment details.</p>
+    <ul class="category-list">
+        {% for category in categories %}
+        <li class="category">
+            <h2>{{ category.name }} membership</h2>
+            <p class="category-fee">₹{{ category.fee|floatformat:"0g" }} · {{ category.get_duration_display }}</p>
+            {% if category.eligibility %}<p>{{ category.eligibility }}</p>{% endif %}
+            <a class="button" href="{% url 'membership:apply' category.slug %}">Apply for {{ category.name }} membership</a>
+        </li>
+        {% empty %}
+        <li>Online applications are closed at the moment.</li>
+        {% endfor %}
+    </ul>
+</article>
+{% endblock %}

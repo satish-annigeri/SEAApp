@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}My details{% endblock %}
+{% block content %}
+<article class="page narrow">
+    <h1>My details</h1>
+    <p>To change your name or qualifications, please email the association.</p>
+    <form method="post" class="form">
+        {% csrf_token %}
+        {% for field in form %}{% include "membership/includes/field.html" %}{% endfor %}
+        <button class="button" type="submit">Save</button>
+    </form>
+</article>
+{% endblock %}

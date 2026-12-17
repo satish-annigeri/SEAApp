@@ -10,6 +10,7 @@ Server layout:
 | `/srv/seaapp/app` | The code (a git checkout) and `.env` |
 | `/srv/seaapp/data/db.sqlite3` | The database |
 | `/srv/seaapp/media` | Uploaded images and documents |
+| `/srv/seaapp/private_media` | Applicants' documents (never served by nginx) |
 | `/srv/seaapp/static` | CSS and JavaScript collected for nginx |
 | `/srv/seaapp/backups` | Nightly backups |
 
@@ -18,9 +19,9 @@ Server layout:
 ```sh
 sudo apt update && sudo apt install -y nginx git python3 certbot python3-certbot-nginx
 sudo adduser --disabled-password --gecos "" seaapp
-sudo mkdir -p /srv/seaapp/{data,media,static,backups}
+sudo mkdir -p /srv/seaapp/{data,media,private_media,static,backups}
 sudo chown -R seaapp:www-data /srv/seaapp
-sudo chmod 750 /srv/seaapp/data /srv/seaapp/backups
+sudo chmod 750 /srv/seaapp/data /srv/seaapp/private_media /srv/seaapp/backups
 ```
 
 ## 2. Install uv and the code (as seaapp)
@@ -51,6 +52,7 @@ DJANGO_CSRF_TRUSTED_ORIGINS=https://sea-india.org,https://www.sea-india.org
 DATABASE_URL=sqlite:////srv/seaapp/data/db.sqlite3
 DJANGO_STATIC_ROOT=/srv/seaapp/static
 DJANGO_MEDIA_ROOT=/srv/seaapp/media
+DJANGO_PRIVATE_MEDIA_ROOT=/srv/seaapp/private_media
 WAGTAILADMIN_BASE_URL=https://sea-india.org
 EMAIL_URL=smtp+tls://USER:PASSWORD@smtp.example.com:587
 DEFAULT_FROM_EMAIL=SEA-India <noreply@sea-india.org>
@@ -77,9 +79,9 @@ exit
 
 ```sh
 cd /srv/seaapp/app/deploy
-sudo cp seaapp.service seaapp.socket seaapp-backup.service seaapp-backup.timer /etc/systemd/system/
+sudo cp seaapp.service seaapp.socket seaapp-backup.service seaapp-backup.timer seaapp-daily.service seaapp-daily.timer /etc/systemd/system/
 sudo systemctl daemon-reload
-sudo systemctl enable --now seaapp.socket seaapp.service seaapp-backup.timer
+sudo systemctl enable --now seaapp.socket seaapp.service seaapp-backup.timer seaapp-daily.timer
 
 sudo cp nginx-seaapp.conf /etc/nginx/sites-available/seaapp
 sudo ln -s /etc/nginx/sites-available/seaapp /etc/nginx/sites-enabled/
@@ -112,10 +114,32 @@ Then, after changes are merged on GitHub:
 sudo -iu seaapp /srv/seaapp/app/deploy/update.sh
 ```
 
+## Membership roles
+
+The site creates three groups. In the admin, open **Settings → Users**, edit
+each admin and tick their group:
+
+| Group | Who | Can |
+| --- | --- | --- |
+| Application committee | The three committee members | Review applications, ask applicants for more information, vote |
+| President | The President | Approve or reject once all committee votes are in; change membership settings |
+| Membership secretary | Whoever keeps the records | Add and edit members and payments, edit categories and email wording |
+
+Email must work (`EMAIL_URL` in step 3 above) before applications go live, because
+applicants confirm their address by email.
+
+## Daily membership upkeep
+
+`seaapp-daily.timer` runs `manage.py membership_daily` at 07:00. It reminds
+Student members whose membership ends within 30 days, marks memberships
+Lapsed the day after they end, marks them Removed once the 120-day grace
+period is over, and on Mondays emails admins a summary. Both periods can
+be changed under **Settings → Membership settings**.
+
 ## Backups
 
 `seaapp-backup.timer` runs `deploy/backup.py` at 02:30 every night. It makes
-a consistent copy of the database and a compressed copy of the media folder
+a consistent copy of the database and a compressed copy of the media and private_media folders
 in `/srv/seaapp/backups`, and keeps 14 days.
 
 Copy the backups off the server too, for example with a nightly `rsync` or

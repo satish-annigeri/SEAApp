@@ -1,0 +1,14 @@
+<section class="w-panel" aria-labelledby="pending-applications-title">
+    <div class="w-panel__header"><h2 class="w-panel__heading w-h3" id="pending-applications-title">Membership</h2></div>
+    <div class="w-panel__content">
+        <ul>
+            {% for label, count, show in rows %}
+            <li><a href="{{ list_url }}?show={{ show }}">{{ label }}: <strong>{{ count }}</strong></a></li>
+            {% endfor %}
+        </ul>
+        {% if notifications %}
+        <h3 class="w-h4">Unread notifications</h3>
+        <ul>{% for n in notifications %}<li><a href="{% url 'membership:notification' n.pk %}">{{ n.title }}</a></li>{% endfor %}</ul>
+        {% endif %}
+    </div>
+</section>

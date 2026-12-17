@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% load membership_tags %}
+{% block title %}{{ category.name }} membership application{% endblock %}
+{% block content %}
+<article class="page">
+    <h1>{{ category.name }} membership application</h1>
+    <p class="intro">Fee: ₹{{ category.fee|floatformat:"0g" }}. Fields marked * are required. Uploads can be PDF, JPG or PNG files of up to 5 MB each.</p>
+    <p>Pay the fee before you fill in the form: the bank and UPI details are on the <a href="/membership/apply/">Applying for Membership</a> page.</p>
+    {% if form.errors or nominees.errors or nominees.non_form_errors %}
+    <div class="alert alert-error" role="alert">Please correct the errors marked below.</div>
+    {% endif %}
+    <form method="post" enctype="multipart/form-data" class="form" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for title, fields in form.groups %}
+        <fieldset>
+            <legend>{{ title }}</legend>
+            {% for field in fields %}{% include "membership/includes/field.html" %}{% endfor %}
+        </fieldset>
+        {% endfor %}
+
+        {% if nominees %}
+        {{ nominees.management_form }}
+        {{ nominees.non_form_errors }}
+        {% for nform in nominees %}
+        <fieldset>
+            <legend>Nominated representative {{ forloop.counter }}{% if forloop.counter > 1 %} (optional){% endif %}</legend>
+            {% for hidden in nform.hidden_fields %}{{ hidden }}{% endfor %}
+            {% for field in nform.visible_fields %}{% include "membership/includes/field.html" %}{% endfor %}
+        </fieldset>
+        {% endfor %}
+        {% endif %}
+
+        <fieldset>
+            <legend>Documents</legend>
+            {% for name in form.document_fields %}{% with field=form|getfield:name %}{% include "membership/includes/field.html" %}{% endwith %}{% endfor %}
+        </fieldset>
+
+        <fieldset>
+            <legend>Declaration</legend>
+            {% with field=form.declaration %}{% include "membership/includes/field.html" %}{% endwith %}
+        </fieldset>
+        <p>After you submit, we will email you a link to confirm your address. Your application reaches the committee once you click it.</p>
+        <button class="button" type="submit">Submit application</button>
+    </form>
+</article>
+{% endblock %}

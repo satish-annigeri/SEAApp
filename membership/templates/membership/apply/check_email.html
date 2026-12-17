@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Check your email{% endblock %}
+{% block content %}
+<article class="page">
+    <h1>Check your email</h1>
+    <p class="intro">We have sent a link to <strong>{{ application.email }}</strong>.</p>
+    <p>Click the link in that email to confirm your address and submit your application to the membership committee. If it hasn't arrived within a few minutes, look in your spam folder.</p>
+</article>
+{% endblock %}
