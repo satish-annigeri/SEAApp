@@ -161,7 +161,7 @@ See details of the [membership categories]({{page:membership/categories}}).
     1. Your masters degree certificate
     2. Your Aadhar card
     3. Proof of payment of membership fee
-5. Email the following PDF files prepared as above to sea-indiaSend the application form in PDF format along with the PDF file
+5. Email the following PDF files prepared as above to SEA-India and send the application form in PDF format along with the PDF file
 
 ## Membership Fee Payment
 
@@ -220,8 +220,7 @@ SEA India offers the following categories of membership:
     2. Print the application form and affix your signature and a recent photograph
 4. Scan an image of your postgraduate degree certificate
 5. Scan an image of your Aadhar card
-6. Scan an image of your postgraduate degree certificate
-7. Email the application form along with scanned images/PDF files of your degree certificate, Aadhar card and payment proof to **sea.india.2025@outlook.com**
+6. Email the application form along with scanned images/PDF files of your degree certificate, Aadhar card and payment proof to **sea.india.2025@outlook.com**
 
 ## Checklist for filling the form
 
@@ -380,9 +379,10 @@ EVENTS = [
         "venue": "Oaks, Bailappanavar Nagar, Hubballi",
     },
     {
-        # Listed as upcoming on the old site, with no fixed date.
+        # Held in August 2026; the exact date is still to be added.
         "title": "SEA India Discussion Forum on Professional Fees",
-        "date_note": "August 2026 (date to be announced)",
+        "date_note": "August 2026",
+        "held": True,
     },
 ]
 
