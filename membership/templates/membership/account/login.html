@@ -1,8 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Member login{% endblock %}
+{% block title %}Log in{% endblock %}
 {% block content %}
 <article class="page narrow">
-    <h1>Member login</h1>
+    <h1>Log in</h1>
+    <p class="muted">One login for members and for committee, editors and other admins.</p>
+    {% for message in messages %}<div class="alert alert-{{ message.tags }}">{{ message }}</div>{% endfor %}
+    {% if user.is_authenticated %}<p>You are logged in as <strong>{{ user.get_username }}</strong>. <a href="{% url 'accounts:home' %}">Continue</a>, or log in with another account below.</p>{% endif %}
     {% if form.errors %}<div class="alert alert-error">Your email (or username) and password didn't match. Please try again.</div>{% endif %}
     <form method="post" class="form">
         {% csrf_token %}
