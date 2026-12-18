@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Choose a role{% endblock %}
+{% block content %}
+<article class="page">
+    <h1>Choose a role</h1>
+    {% if roles %}
+    <p>You have more than one role on this site. Pick the one you want to work in now. You can switch at any time from the menu with your name at the top of the page{% if roles|length > 1 %}, or from <strong>Switch role</strong> in the admin menu{% endif %}.</p>
+    <ul class="role-list">
+        {% for role in roles %}
+        <li>
+            <a class="role-card{% if role == active %} role-card-active{% endif %}" href="{% url 'accounts:switch_role' role.key %}">
+                <span class="role-card-label">{{ role.label }}</span>
+                <span class="role-card-text">{{ role.description }}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No roles are linked to this login yet. <a href="{% url 'membership:dashboard' %}">See your account</a>.</p>
+    {% endif %}
+</article>
+{% endblock %}

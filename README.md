@@ -75,7 +75,8 @@ same project.
   Membership settings**.
 - Approval creates the member record, numbers it, records the payment and
   emails the member a link to set a password. Members log in at
-  `/account/login/` to see their status, payments and notifications.
+  `/account/login/` (the same page admins use) to see their status,
+  payments and notifications.
 - Applicants' documents are stored in `private_media/`, outside the public
   media folder, and only admins with a membership role can open them.
 - The wording of every email is editable under **Membership → Email
@@ -87,6 +88,46 @@ To try the review flow locally, create admin accounts for the committee
 and the President and add them to the groups of those names under
 **Settings → Users**. Emails are printed in the terminal running
 `runserver`.
+
+## Accounts and roles
+
+Each person has **one account** and logs in on the one login page,
+`/account/login/`, with their email (or username) and password. The admin
+sends people there too.
+
+What a person can do comes from that account:
+
+| Role | Comes from |
+| --- | --- |
+| Member | a member record linked to the account |
+| Content editor | a group with page permissions (e.g. Wagtail's *Editors*) |
+| Application committee | the *Application committee* group |
+| President | the *President* group |
+| Membership secretary | the *Membership secretary* group |
+| Site administrator | the superuser box on the account |
+
+- To give a member an admin role, edit **their existing account** under
+  **Settings → Users** and add the group. Don't make a second account: the
+  users screen refuses an email another account already uses.
+- When the President approves someone whose email already has an account
+  (an admin, say), the membership is linked to that account.
+- People with more than one role choose one after logging in and can
+  switch at any time: from the menu with their name at the top of the
+  public site, or from **Switch role** in the admin menu. Switching only
+  changes where they land; their permissions stay the same.
+
+If someone already has two accounts with the same email (made before this
+change), merge them. On Windows (PowerShell), in the project folder:
+
+```powershell
+uv run python manage.py merge_duplicate_accounts          # shows what it would do
+uv run python manage.py merge_duplicate_accounts --apply  # does it
+```
+
+It keeps the account with admin access (so its password stays) and moves
+the membership, groups, notifications, votes and page history onto it. If
+both accounts have a member record, it leaves that email alone for you to
+sort out in **Membership → Members**.
 
 ## Secrets
 

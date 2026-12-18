@@ -35,6 +35,7 @@ INSTALLED_APPS = [
     "home",
     "pages",
     "membership",
+    "accounts",
     "search",
     "wagtail.contrib.forms",
     "wagtail.contrib.redirects",
@@ -42,7 +43,7 @@ INSTALLED_APPS = [
     "wagtail.contrib.routable_page",
     "wagtail.embeds",
     "wagtail.sites",
-    "wagtail.users",
+    "accounts.apps.UsersConfig",  # Wagtail's Users app, one account per email
     "wagtail.snippets",
     "wagtail.documents",
     "wagtail.images",
@@ -170,9 +171,12 @@ PRIVATE_MEDIA_ROOT = env.path(
     "DJANGO_PRIVATE_MEDIA_ROOT", default=BASE_DIR / "private_media"
 )
 
-# Members log in on the public site; admins use the Wagtail admin.
+# One login page for everyone (members and admins). After logging in, people
+# go to the role they work in (see accounts/roles.py); the Wagtail admin sends
+# people here too instead of to its own login form.
 LOGIN_URL = "membership:login"
-LOGIN_REDIRECT_URL = "membership:dashboard"
+LOGIN_REDIRECT_URL = "accounts:home"
+WAGTAILADMIN_LOGIN_URL = "membership:login"
 PASSWORD_RESET_TIMEOUT = 7 * 24 * 60 * 60  # approval emails' links last a week
 
 # Uploads up to 5 MB each, several per application.

@@ -191,7 +191,7 @@ def approve(application, user, note=""):
         raise ValueError("This application cannot be approved yet.")
     today = timezone.localdate()
     User = get_user_model()
-    login = User.objects.filter(email__iexact=application.email).first()
+    login = User.objects.filter(email__iexact=application.email).order_by("pk").first()
     if login is None:
         login = User(username=application.email.lower(), email=application.email)
         if not application.category.is_institution:

@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 from wagtail import urls as wagtail_urls
 from wagtail.admin import urls as wagtailadmin_urls
 from wagtail.documents import urls as wagtaildocs_urls
@@ -13,9 +14,16 @@ urlpatterns = [
     path("django-admin/", admin.site.urls),
     # Must come before the Wagtail admin URLs so that it replaces their logout.
     path("admin/logout/", AdminLogoutView.as_view(), name="wagtailadmin_logout"),
+    # Everyone logs in on the one login page, admins included.
+    path(
+        "admin/login/",
+        RedirectView.as_view(pattern_name="membership:login", query_string=True),
+        name="wagtailadmin_login",
+    ),
     path("admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
     path("search/", search_views.search, name="search"),
+    path("account/", include("accounts.urls")),
     path("", include("membership.urls")),
 ]
 

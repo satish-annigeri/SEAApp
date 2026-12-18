@@ -1,0 +1,20 @@
+{% if not user %}
+<a class="account-link" href="{% url 'membership:login' %}">Log in</a>
+{% else %}
+<details class="account-menu">
+    <summary class="account-link">{{ user.get_full_name|default:user.get_username }}{% if active %} <span class="account-role">· {{ active.label }}</span>{% endif %}</summary>
+    <div class="account-menu-panel">
+        {% if roles %}
+        <p class="account-menu-heading">{% if roles|length > 1 %}Switch role{% else %}Your role{% endif %}</p>
+        <ul class="account-menu-roles">
+            {% for role in roles %}
+            <li><a href="{% url 'accounts:switch_role' role.key %}"{% if role == active %} aria-current="true"{% endif %}>{{ role.label }}</a></li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="account-menu-heading"><a href="{% url 'membership:dashboard' %}">My account</a></p>
+        {% endif %}
+        <form method="post" action="{% url 'membership:logout' %}">{% csrf_token %}<button class="button-link" type="submit">Log out</button></form>
+    </div>
+</details>
+{% endif %}

@@ -354,12 +354,9 @@ class MemberPortalTests(MembershipTestCase):
                 reverse("membership:login"),
                 {"username": login, "password": "pw-123456!"},
             )
-            self.assertRedirects(response, reverse("membership:dashboard"))
-        response = self.client.post(
-            reverse("wagtailadmin_login"),
-            {"username": "admin@example.org", "password": "pw-123456!"},
-        )
-        self.assertEqual(response.status_code, 302)
+            self.assertRedirects(
+                response, reverse("accounts:home"), fetch_redirect_response=False
+            )
 
     def test_wrong_password_is_refused(self):
         response = self.client.post(
