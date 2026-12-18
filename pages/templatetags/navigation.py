@@ -10,9 +10,14 @@ def _menu_children(page):
     if hasattr(page, "menu_children"):
         return page.menu_children()
     return [
-        {"title": child.title, "url": child.url}
-        for child in page.get_children().live().in_menu()
+        {"title": child.title, "url": _url(child)}
+        for child in page.get_children().live().in_menu().specific()
     ]
+
+
+def _url(page):
+    """A menu link page goes straight to its target."""
+    return getattr(page, "menu_url", None) or page.url
 
 
 @register.inclusion_tag("pages/includes/main_menu.html", takes_context=True)
@@ -39,7 +44,7 @@ def main_menu(context):
             items.append(
                 {
                     "title": page.title,
-                    "url": page.url,
+                    "url": _url(page),
                     "children": _menu_children(page),
                     "active": path.startswith(page.url),
                 }

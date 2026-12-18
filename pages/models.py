@@ -1,6 +1,7 @@
 from datetime import date
 
 from django.db import models
+from django.shortcuts import redirect
 from django.utils.functional import cached_property
 from modelcluster.fields import ParentalKey
 from wagtail.admin.panels import FieldPanel, FieldRowPanel, InlinePanel, MultiFieldPanel
@@ -43,6 +44,35 @@ class StandardPage(Page):
 
     class Meta:
         verbose_name = "Standard page"
+
+
+class LinkPage(Page):
+    """A menu item that links somewhere else, such as the online application
+    form (/apply/) or another website.
+
+    Add it where it should appear in the menu and tick "Show in menus" on the
+    Promote tab. Visiting its own address redirects to the link.
+    """
+
+    link_url = models.CharField(
+        "Link",
+        max_length=500,
+        help_text="Where the menu item goes: an address on this site such as "
+        "/apply/, or a full web address starting with https://.",
+    )
+
+    content_panels = Page.content_panels + [FieldPanel("link_url")]
+    subpage_types = []
+
+    class Meta:
+        verbose_name = "Menu link"
+
+    @property
+    def menu_url(self):
+        return self.link_url
+
+    def serve(self, request, *args, **kwargs):
+        return redirect(self.link_url)
 
 
 # Events ----------------------------------------------------------------------

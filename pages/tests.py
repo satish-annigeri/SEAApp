@@ -158,6 +158,14 @@ class ImportCurrentSiteTests(WagtailPageTestCase):
             self.assertContains(apply, 'href="/membership/categories/"')
             self.assertContains(apply, "<img")  # UPI QR code
 
+            # The Membership menu links straight to the online application form.
+            self.assertContains(home, 'href="/apply/">Apply online</a>')
+            self.assertRedirects(
+                self.client.get("/membership/apply-online/"),
+                "/apply/",
+                fetch_redirect_response=False,
+            )
+
             self.assertRedirects(
                 self.client.get("/about/mc.html"),
                 "/about/management-committee/",
