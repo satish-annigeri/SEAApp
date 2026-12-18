@@ -290,3 +290,24 @@ class MergeDuplicateAccountsTests(RoleTestCase):
         )
         self.run_command("--apply")
         self.assertEqual(Vote.objects.get().voter, self.admin)
+
+    def test_google_links_and_emails_move(self):
+        from allauth.account.models import EmailAddress
+        from allauth.socialaccount.models import SocialAccount
+
+        EmailAddress.objects.create(
+            user=self.admin, email="satish@example.org", primary=True, verified=False
+        )
+        EmailAddress.objects.create(
+            user=self.member_login,
+            email="satish@example.org",
+            primary=True,
+            verified=True,
+        )
+        SocialAccount.objects.create(user=self.member_login, provider="google", uid="9")
+        output = self.run_command("--apply")
+        self.assertIn("merged", output)
+        self.assertEqual(SocialAccount.objects.get().user, self.admin)
+        address = EmailAddress.objects.get()
+        self.assertEqual(address.user, self.admin)
+        self.assertTrue(address.verified)

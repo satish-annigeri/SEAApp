@@ -27,6 +27,16 @@
     {% else %}<p class="muted">No payments recorded.</p>{% endif %}
     {% else %}
     <p>There is no membership linked to this login.</p>
+    {% if not applications %}<p><a class="button" href="{% url 'membership:choose_category' %}">Apply for membership</a></p>{% endif %}
+    {% endif %}
+
+    {% if applications %}
+    <h2>My applications</h2>
+    <ul class="application-list">
+        {% for a in applications %}
+        <li><a href="{% url 'membership:application_status' a.reference %}">{{ a.category.name }} membership</a> <span class="muted">{{ a.get_status_display }}{% if a.submitted_at %}, sent {{ a.submitted_at|date:"j M Y" }}{% endif %}</span></li>
+        {% endfor %}
+    </ul>
     {% endif %}
 
     <h2 id="notifications">Notifications{% if unread %} ({{ unread }} unread){% endif %}</h2>

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Continue with {{ provider.name }}{% endblock %}
+{% block content %}
+<article class="page narrow">
+    <h1>Continue with {{ provider.name }}</h1>
+    <p>You are about to log in with your {{ provider.name }} account.</p>
+    <form method="post" class="form">
+        {% csrf_token %}
+        <button class="button" type="submit">Continue</button>
+    </form>
+    <p><a href="{% url 'membership:login' %}">Back to the login page</a></p>
+</article>
+{% endblock %}

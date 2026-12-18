@@ -54,6 +54,10 @@ INSTALLED_APPS = [
     "taggit",
     "wagtailmarkdown",
     "django_filters",
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -69,6 +73,7 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "wagtail.contrib.redirects.middleware.RedirectMiddleware",
 ]
@@ -89,6 +94,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "wagtail.contrib.settings.context_processors.settings",
+                "accounts.context_processors.google_login",
             ],
         },
     },
@@ -247,3 +253,47 @@ WAGTAILDOCS_MAX_UPLOAD_SIZE = 10 * 1024 * 1024  # 10MB
 
 # Log in with the username or the email address (see membership/backends.py).
 AUTHENTICATION_BACKENDS = ["membership.backends.EmailOrUsernameBackend"]
+
+
+# Sign in with Google (django-allauth) ------------------------------------------
+# Google is only an extra way to prove who you are. The password login on
+# /account/login/ stays, allauth's own login, signup and password pages are
+# switched off (SOCIALACCOUNT_ONLY), and roles still come only from groups and
+# the membership record (accounts/roles.py). See accounts/adapters.py for how a
+# Google login is matched to an existing account, and README.md for setting up
+# the Google credentials. Leave GOOGLE_CLIENT_ID empty to hide the button.
+GOOGLE_CLIENT_ID = env("GOOGLE_CLIENT_ID", default="")
+GOOGLE_CLIENT_SECRET = env("GOOGLE_CLIENT_SECRET", default="")
+
+SOCIALACCOUNT_ONLY = True
+ACCOUNT_EMAIL_VERIFICATION = "none"
+SOCIALACCOUNT_EMAIL_VERIFICATION = "none"
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_ADAPTER = "accounts.adapters.AccountAdapter"
+SOCIALACCOUNT_ADAPTER = "accounts.adapters.SocialAccountAdapter"
+SOCIALACCOUNT_AUTO_SIGNUP = True
+# Only Google's own answer counts as proof of an email address.
+SOCIALACCOUNT_EMAIL_REQUIRED = True
+# Never trust an email without Google's "verified" flag (adapters.py checks it),
+# and don't let allauth match accounts by email itself: its version wipes the
+# password of the account it matched.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = False
+SOCIALACCOUNT_STORE_TOKENS = False
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "SCOPE": ["openid", "profile", "email"],
+        "AUTH_PARAMS": {"access_type": "online", "prompt": "select_account"},
+        "OAUTH_PKCE_ENABLED": True,
+        "APPS": (
+            [
+                {
+                    "client_id": GOOGLE_CLIENT_ID,
+                    "secret": GOOGLE_CLIENT_SECRET,
+                    "key": "",
+                }
+            ]
+            if GOOGLE_CLIENT_ID
+            else []
+        ),
+    }
+}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Login cancelled{% endblock %}
+{% block content %}
+<article class="page narrow">
+    <h1>Login cancelled</h1>
+    <p>You cancelled logging in with Google. Nothing has changed.</p>
+    <p><a class="button" href="{% url 'membership:login' %}">Back to the login page</a></p>
+</article>
+{% endblock %}

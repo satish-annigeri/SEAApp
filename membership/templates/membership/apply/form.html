@@ -6,6 +6,12 @@
     <h1>{{ category.name }} membership application</h1>
     <p class="intro">Fee: ₹{{ category.fee|floatformat:"0g" }}. Fields marked * are required. Uploads can be PDF, JPG or PNG files of up to 5 MB each.</p>
     <p>Pay the fee before you fill in the form: the bank and UPI details are on the <a href="/membership/apply/">Applying for Membership</a> page.</p>
+    {% if google_login_enabled and not user.is_authenticated and not category.is_institution %}
+    <div class="callout">
+        <p>Have a Google account? Continue with Google to fill in your name and email and skip the email confirmation step.</p>
+        {% include "accounts/google_button.html" with next=request.get_full_path %}
+    </div>
+    {% endif %}
     {% if form.errors or nominees.errors or nominees.non_form_errors %}
     <div class="alert alert-error" role="alert">Please correct the errors marked below.</div>
     {% endif %}

@@ -7,6 +7,8 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from accounts.google import google_verified_email
+
 from . import workflow
 from .forms import (
     ApplicantReplyForm,
@@ -30,12 +32,27 @@ def apply(request, slug):
     category = get_object_or_404(MembershipCategory, slug=slug, is_open=True)
     FormClass = application_form_class(category)
     application = Application(category=category)
+    # Logged in (with Google or a password): the application is made in the
+    # account's name and email, so that it is linked to this account when it
+    # is approved. An institution applies with its own official email instead.
+    account_email = ""
+    initial = {}
+    if request.user.is_authenticated and not category.is_institution:
+        account_email = request.user.email
+        initial = {"email": account_email, "full_name": request.user.get_full_name()}
     form = FormClass(
         request.POST or None,
         request.FILES or None,
         category=category,
         instance=application,
+        initial=initial,
     )
+    if account_email and "email" in form.fields:
+        form.fields["email"].disabled = True
+        form.fields["email"].help_text = (
+            "The email of the account you are logged in with. "
+            "Log out first to apply with another email."
+        )
     nominees = (
         NomineeFormSet(request.POST or None, instance=application, prefix="nominee")
         if category.is_institution
@@ -56,6 +73,16 @@ def apply(request, slug):
                 nominees.save()
             application.log(
                 "Application form filled in; waiting for email confirmation"
+            )
+        if account_email and google_verified_email(request.user) == application.email:
+            # Google has already confirmed this address: no confirmation email.
+            workflow.confirm_email(application)
+            messages.success(
+                request,
+                "Thank you. Your application has been sent to the committee.",
+            )
+            return redirect(
+                "membership:application_status", reference=application.reference
             )
         workflow.send_confirmation(application)
         return render(
@@ -120,6 +147,12 @@ def dashboard(request):
         "membership/account/dashboard.html",
         {
             "member": member,
+            "applications": Application.objects.filter(email__iexact=request.user.email)
+            .exclude(status=Application.Status.UNCONFIRMED)
+            .select_related("category")
+            .order_by("-created_at")
+            if request.user.email
+            else [],
             "payments": member.payments.all() if member else [],
             "notifications": notifications,
             "unread": request.user.notifications.filter(read_at__isnull=True).count(),

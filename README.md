@@ -129,6 +129,70 @@ the membership, groups, notifications, votes and page history onto it. If
 both accounts have a member record, it leaves that email alone for you to
 sort out in **Membership → Members**.
 
+## Sign in with Google
+
+Besides email and password, people can use **Continue with Google** on the
+login page and on the application form. It is only another way of proving
+who they are:
+
+- Google must confirm the email address, or the login is refused.
+- If an account already uses that email (an admin, or a member), the Google
+  login is linked to that account. No second account is made, and its
+  password and groups stay as they are.
+- Otherwise a new plain account is made, with no groups, no admin access and
+  no roles. Roles still come only from the table above.
+- Someone who applies while logged in with Google applies with that email
+  and skips the "confirm your email" step (Google has already confirmed it).
+  Their account shows the application under **My applications**, and the
+  membership is linked to it when the President approves it.
+
+The button only appears once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`
+are set in `.env`.
+
+### Getting the Google credentials
+
+Do this once with the association's Google account (not a personal one, so
+that it stays with SEA-India).
+
+1. Go to <https://console.cloud.google.com/>, and create a project, for
+   example *SEA-India website*.
+2. **Google Auth Platform → Branding** (older consoles: **APIs & Services →
+   OAuth consent screen**): app name *SEA-India*, a support email, the logo
+   if you like, home page `https://sea-india.org`, and under **Authorised
+   domains** add `sea-india.org`.
+3. **Audience**: choose **External**, then **Publish app** so that anyone
+   with a Google account can use it (while it is in *Testing*, only the test
+   users you list can log in). The site only asks for name and email
+   (`openid`, `profile`, `email`), so Google does not need to review it.
+4. **Clients → Create client** (older consoles: **Credentials → Create
+   credentials → OAuth client ID**), type **Web application**, name
+   *SEA-India website*.
+5. Under **Authorised redirect URIs** add exactly these (with the trailing
+   slash):
+
+   | Where | Redirect URI |
+   | --- | --- |
+   | Your computer | `http://localhost:8000/auth/google/login/callback/` |
+   | Your computer | `http://127.0.0.1:8000/auth/google/login/callback/` |
+   | The live site | `https://sea-india.org/auth/google/login/callback/` |
+   | The live site | `https://www.sea-india.org/auth/google/login/callback/` |
+
+   **Authorised JavaScript origins** can stay empty.
+6. Create it, then copy the **Client ID** and **Client secret** into `.env`:
+
+   ```ini
+   GOOGLE_CLIENT_ID=1234567890-abc.apps.googleusercontent.com
+   GOOGLE_CLIENT_SECRET=GOCSPX-...
+   ```
+
+   Restart the site (`uv run python manage.py runserver` on your computer,
+   `sudo systemctl restart seaapp` on the server). Keep the secret out of
+   git, emails and chats; if it leaks, make a new one in the same screen.
+
+If Google shows *redirect_uri_mismatch*, the address in the error must be
+added to step 5 exactly as shown. You can use the same client on your
+computer and on the server, or make a second client for testing.
+
 ## Secrets
 
 All secrets and per-server settings go in `.env`, which git ignores. Never

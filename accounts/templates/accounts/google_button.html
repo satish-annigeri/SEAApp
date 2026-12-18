@@ -1,0 +1,9 @@
+{% load socialaccount %}
+{% comment %}"Continue with Google". Include with next=URL to come back to a page.{% endcomment %}
+{% if google_login_enabled %}
+<form method="post" action="{% provider_login_url 'google' %}" class="google-login">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <button class="button button-google" type="submit">{{ label|default:"Continue with Google" }}</button>
+</form>
+{% endif %}

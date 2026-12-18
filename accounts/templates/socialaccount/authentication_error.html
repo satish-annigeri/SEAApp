@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Google login failed{% endblock %}
+{% block content %}
+<article class="page narrow">
+    <h1>Google login failed</h1>
+    <p>Something went wrong while logging you in with Google. Please try again, or log in with your email and password.</p>
+    <p><a class="button" href="{% url 'membership:login' %}">Back to the login page</a></p>
+</article>
+{% endblock %}
