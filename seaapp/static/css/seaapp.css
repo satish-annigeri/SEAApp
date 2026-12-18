@@ -170,3 +170,12 @@ main.container { padding-top: 1.5rem; padding-bottom: 3rem; min-height: 50vh; }
 .notification-list li.unread a { font-weight: 700; }
 @media (max-width: 760px) { .account-link { font-size: 0.95rem; } }
 .account-menu-panel .button-link { margin-top: 0; }
+
+/* Sign in with Google */
+.callout { border: 1px solid var(--border, #d0d7de); border-radius: var(--radius); padding: 1rem 1.25rem; margin: 1rem 0 1.5rem; background: #f7f9fb; }
+.callout p:first-child { margin-top: 0; }
+.google-login { margin: 0.5rem 0; }
+.button-google { background: #fff; color: #1f1f1f; border: 1px solid #747775; cursor: pointer; font: inherit; font-weight: 600; }
+.button-google:hover { background: #f2f2f2; color: #1f1f1f; }
+.login-or { margin: 1.25rem 0 0.5rem; color: var(--muted, #666); }
+.application-list { padding-left: 1.2rem; }

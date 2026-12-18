@@ -57,6 +57,9 @@ WAGTAILADMIN_BASE_URL=https://sea-india.org
 EMAIL_URL=smtp+tls://USER:PASSWORD@smtp.example.com:587
 DEFAULT_FROM_EMAIL=SEA-India <noreply@sea-india.org>
 DJANGO_ADMIN_EMAILS=you@example.com
+# Optional: "Continue with Google" (see README.md, "Sign in with Google")
+GOOGLE_CLIENT_ID=<client id>
+GOOGLE_CLIENT_SECRET=<client secret>
 ```
 
 Generate the secret key with:

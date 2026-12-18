@@ -5,6 +5,7 @@ description = "Website and members app for the Structural Engineers' Association
 requires-python = ">=3.13"
 dependencies = [
     "django>=5.2,<5.3",
+    "django-allauth[socialaccount]>=65.23.2",
     "django-environ>=0.14.0",
     "gunicorn>=27.0.1",
     "wagtail>=7.4,<7.5",

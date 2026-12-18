@@ -24,6 +24,13 @@ urlpatterns = [
     path("documents/", include(wagtaildocs_urls)),
     path("search/", search_views.search, name="search"),
     path("account/", include("accounts.urls")),
+    # Sign in with Google (django-allauth). Its own login page is replaced by
+    # the site's single login.
+    path(
+        "auth/login/",
+        RedirectView.as_view(pattern_name="membership:login", query_string=True),
+    ),
+    path("auth/", include("allauth.urls")),
     path("", include("membership.urls")),
 ]
 

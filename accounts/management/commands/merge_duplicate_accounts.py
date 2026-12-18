@@ -38,6 +38,29 @@ def choose_keeper(users):
     return max(users, key=_admin_rank)
 
 
+def _merge_email_addresses(keeper, duplicate):
+    """Sign in with Google (allauth) keeps a list of each account's emails, one
+    row per account and address: fold the duplicate's into the keeper's."""
+    from allauth.account.models import EmailAddress
+
+    keeper_has_primary = EmailAddress.objects.filter(user=keeper, primary=True).exists()
+    for address in EmailAddress.objects.filter(user=duplicate):
+        mine = EmailAddress.objects.filter(
+            user=keeper, email__iexact=address.email
+        ).first()
+        if mine is not None:
+            verified = address.verified
+            address.delete()
+            if verified and not mine.verified:
+                mine.verified = True
+                mine.save(update_fields=["verified"])
+        else:
+            address.user = keeper
+            address.primary = address.primary and not keeper_has_primary
+            keeper_has_primary |= address.primary
+            address.save(update_fields=["user", "primary"])
+
+
 def merge_into(keeper, duplicate):
     """Move everything from duplicate to keeper, then delete duplicate."""
     User = type(keeper)
@@ -48,6 +71,7 @@ def merge_into(keeper, duplicate):
     keeper.save()
     keeper.groups.add(*duplicate.groups.all())
     keeper.user_permissions.add(*duplicate.user_permissions.all())
+    _merge_email_addresses(keeper, duplicate)
 
     # include_hidden: also relations with related_name="+", such as Vote.voter.
     relations = [
