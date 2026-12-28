@@ -12,7 +12,9 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+/* Always show the scrollbar, so the centred layout doesn't shift sideways
+   between short and long pages. */
+html { -webkit-text-size-adjust: 100%; overflow-y: scroll; }
 body { margin: 0; font-family: var(--font); font-size: 1.0625rem; color: var(--ink); line-height: 1.65; background: #fff; }
 a { color: var(--accent); }
 a:hover { color: var(--brand); }
